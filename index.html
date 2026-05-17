@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Socratic Mentor — AI Tutor</title>
+  <meta name="description" content="An intelligent AI tutor that guides you through Socratic questioning. Choose your subject and persona to begin a personalized learning session." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       LANDING SCREEN
+  ═══════════════════════════════════════════ -->
+  <div id="landing-screen" class="screen active">
+    <div class="landing-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="landing-content">
+      <div class="landing-badge">✦ AI-Powered Socratic Learning</div>
+      <h1 class="landing-title">The Socratic<br /><span class="gradient-text">Mentor</span></h1>
+      <p class="landing-sub">I won't give you answers. I'll help you <em>find</em> them.</p>
+
+      <div class="setup-card" id="setup-card">
+        <!-- Step 1: Subject -->
+        <div class="setup-step active" id="step-subject">
+          <label class="setup-label" for="subject-input">
+            <span class="step-num">01</span> What are you studying?
+          </label>
+          <input
+            type="text"
+            id="subject-input"
+            class="setup-input"
+            placeholder="e.g. Python, Calculus, World History..."
+            autocomplete="off"
+          />
+          <div class="subject-chips" id="subject-chips">
+            <button class="chip" data-subject="Python Programming">Python</button>
+            <button class="chip" data-subject="Mathematics">Mathematics</button>
+            <button class="chip" data-subject="Biology">Biology</button>
+            <button class="chip" data-subject="Physics">Physics</button>
+            <button class="chip" data-subject="Machine Learning">ML / AI</button>
+            <button class="chip" data-subject="History">History</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Persona -->
+        <div class="setup-step" id="step-persona">
+          <label class="setup-label">
+            <span class="step-num">02</span> Choose your mentor persona
+          </label>
+          <div class="persona-grid" id="persona-grid">
+            <button class="persona-card selected" data-persona="Study Buddy Sam" id="persona-sam">
+              <div class="persona-icon">🎓</div>
+              <div class="persona-name">Study Buddy Sam</div>
+              <div class="persona-desc">Casual, high-energy, feels like studying with a friend</div>
+            </button>
+            <button class="persona-card" data-persona="Professor Einstein" id="persona-einstein">
+              <div class="persona-icon">🔭</div>
+              <div class="persona-name">Professor Einstein</div>
+              <div class="persona-desc">Formal, precise, draws connections across science</div>
+            </button>
+            <button class="persona-card" data-persona="The Interviewer" id="persona-interviewer">
+              <div class="persona-icon">💼</div>
+              <div class="persona-name">The Interviewer</div>
+              <div class="persona-desc">Simulates a real exam or job interview pressure</div>
+            </button>
+          </div>
+        </div>
+
+        <button id="start-btn" class="start-btn" disabled>
+          <span class="start-btn-text">Begin Session</span>
+          <span class="start-btn-icon">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       CHAT SCREEN
+  ═══════════════════════════════════════════ -->
+  <div id="chat-screen" class="screen">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="mentor-avatar" id="mentor-avatar">🎓</div>
+        <div>
+          <div class="sidebar-mentor-name" id="sidebar-mentor-name">Study Buddy Sam</div>
+          <div class="sidebar-subject" id="sidebar-subject">Loading...</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Student Confidence</div>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-bar" id="confidence-bar">
+            <div class="confidence-fill" id="confidence-fill"></div>
+          </div>
+          <span class="confidence-label" id="confidence-label">—</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Topic Status</div>
+        <div class="topic-badge" id="topic-badge">
+          <span class="topic-dot"></span>
+          <span id="topic-text">In Progress</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Keywords Learned</div>
+        <div class="keyword-cloud" id="keyword-cloud">
+          <span class="kw-placeholder">Keywords will appear here…</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-btn" id="eli5-btn">
+          <span>🧒</span> ELI5 Mode
+        </button>
+        <button class="sidebar-btn quiz" id="quiz-me-btn">
+          <span>🧠</span> Quiz Me
+        </button>
+        <button class="sidebar-btn danger" id="end-session-btn">
+          <span>⚡</span> End Session
+        </button>
+        <button class="sidebar-btn download" id="download-guide-btn">
+          <span>📄</span> Download Study Guide
+        </button>
+        <button class="sidebar-btn ghost" id="new-session-btn">
+          <span>↩</span> New Subject
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat -->
+    <main class="chat-main" id="chat-main">
+      <div class="chat-topbar">
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+        <div class="chat-topbar-center">
+          <span id="topbar-persona">Socratic Mentor</span>
+          <span class="topbar-dot">·</span>
+          <span id="topbar-subject">—</span>
+        </div>
+        <div class="topbar-right">
+          <div class="session-timer" id="session-timer">00:00</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <!-- Messages injected here -->
+      </div>
+
+      <div class="chat-input-area">
+        <div class="eli5-active-banner" id="eli5-banner" style="display:none;">
+          🧒 ELI5 Mode active — next message will be simplified
+          <button id="cancel-eli5">✕</button>
+        </div>
+
+        <!-- Hidden file input for image uploads -->
+        <input type="file" id="image-input" accept="image/png, image/jpeg, image/webp" style="display:none;" />
+
+        <!-- Image preview strip (shown when image attached) -->
+        <div class="image-preview-strip" id="image-preview-strip" style="display:none;">
+          <div class="image-preview-thumb" id="image-preview-thumb">
+            <img id="image-preview-img" src="" alt="Attached image" />
+            <button class="image-remove-btn" id="image-remove-btn" aria-label="Remove image">✕</button>
+          </div>
+          <span class="image-preview-label" id="image-preview-label">image.png</span>
+        </div>
+
+        <div class="chat-input-row">
+          <button class="attach-btn" id="attach-btn" title="Attach an image" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <textarea
+            id="chat-input"
+            class="chat-input"
+            placeholder="Type your question or answer here..."
+            rows="1"
+            disabled
+          ></textarea>
+          <button id="send-btn" class="send-btn" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       LIGHTNING ROUND OVERLAY
+  ═══════════════════════════════════════════ -->
+  <div id="lightning-overlay" class="overlay" style="display:none;">
+    <div class="lightning-card" id="lightning-card">
+      <div class="lightning-header">
+        <div class="lightning-icon">⚡</div>
+        <h2>Lightning Round!</h2>
+        <p>Let's see what you've learned today.</p>
+      </div>
+      <div id="lightning-content">
+        <!-- MCQ or Summary injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QUIZ ME OVERLAY
+  ═══════════════════════════════════════════ -->
+  <div id="quiz-overlay" class="overlay" style="display:none;">
+    <div class="lightning-card quiz-card" id="quiz-card">
+      <div class="lightning-header quiz-header">
+        <div class="lightning-icon quiz-icon">🧠</div>
+        <h2>Quiz Me!</h2>
+        <p>Testing your knowledge on what you've learned so far.</p>
+      </div>
+      <div id="quiz-content">
+        <div class="loading-card">
+          <div class="loader-ring"></div>
+          <p>Generating quiz from your keywords…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       LOADING OVERLAY
+  ═══════════════════════════════════════════ -->
+  <div id="loading-overlay" class="overlay" style="display:none;">
+    <div class="loading-card">
+      <div class="loader-ring"></div>
+      <p>Setting up your session…</p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
